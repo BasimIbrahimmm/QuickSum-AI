@@ -1,0 +1,291 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>QuickSumAI — Text Summarizer</title>
+  <link rel="stylesheet" href="style.css" />
+  <!-- Poppins font from Google Fonts -->
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet" />
+</head>
+<body class="summarizer-page">
+
+  <!-- ========== BACKGROUND ORBS (decorative) ========== -->
+  <div class="bg-orb orb-1"></div>
+  <div class="bg-orb orb-2"></div>
+  <div class="bg-orb orb-3"></div>
+
+  <!-- ========== HEADER ========== -->
+  <header class="summ-header">
+    <a href="index.html" class="home-btn">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>
+      Home
+    </a>
+    <div class="nav-logo">
+      <span class="logo-icon">⚡</span>
+      <span class="logo-text">QuickSum<span class="accent">AI</span></span>
+    </div>
+    <div class="header-status">
+      <div class="status-dot"></div>
+      <span>AI Ready</span>
+    </div>
+  </header>
+
+  <!-- ========== MAIN SUMMARIZER AREA ========== -->
+  <main class="summarizer-main">
+
+    <!-- Page Title -->
+    <div class="summ-hero">
+      <h1 class="summ-title">AI Text <span class="gradient-text">Summarizer</span></h1>
+      <p class="summ-subtitle">Paste your text below and let AI do the heavy lifting.</p>
+    </div>
+
+    <!-- ========== STATS BAR ========== -->
+    <div class="stats-bar">
+      <div class="stat-item">
+        <span class="stat-label">Input Words</span>
+        <span class="stat-value" id="inputWordCount">0</span>
+      </div>
+      <div class="stat-divider"></div>
+      <div class="stat-item">
+        <span class="stat-label">Input Chars</span>
+        <span class="stat-value" id="inputCharCount">0</span>
+      </div>
+      <div class="stat-divider"></div>
+      <div class="stat-item">
+        <span class="stat-label">Summary Words</span>
+        <span class="stat-value" id="outputWordCount">—</span>
+      </div>
+      <div class="stat-divider"></div>
+      <div class="stat-item">
+        <span class="stat-label">Compression</span>
+        <span class="stat-value" id="compressionRatio">—</span>
+      </div>
+    </div>
+
+    <!-- ========== EDITOR PANELS ========== -->
+    <div class="editor-grid">
+
+      <!-- INPUT PANEL -->
+      <div class="panel input-panel">
+        <div class="panel-header">
+          <div class="panel-title">
+            <span class="panel-icon">📝</span>
+            Input Text
+          </div>
+          <div class="char-counter">
+            <span id="charDisplay">0</span> / 10,000
+          </div>
+        </div>
+
+        <textarea
+          id="inputText"
+          class="text-area"
+          placeholder="Paste your essay, article, research paper, or notes here...&#10;&#10;Tip: Works best with 100+ words for accurate summarization."
+          maxlength="10000"
+          spellcheck="true"
+        ></textarea>
+
+        <div class="panel-footer">
+          <button class="btn-clear" id="clearBtn" title="Clear text">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6"/></svg>
+            Clear
+          </button>
+          <button class="btn-sample" id="sampleBtn" title="Load sample text">
+            ✨ Try Sample
+          </button>
+        </div>
+      </div>
+
+      <!-- CENTER — SUMMARIZE BUTTON -->
+      <div class="center-action">
+        <button class="btn-summarize" id="summarizeBtn">
+          <div class="summarize-idle">
+            <span class="btn-icon">🧠</span>
+            <span>Summarize</span>
+            <svg class="arrow-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+          </div>
+          <div class="summarize-loading hidden">
+            <div class="spinner"></div>
+            <span>Processing...</span>
+          </div>
+        </button>
+        <p class="center-hint">↑ Click to summarize ↑</p>
+      </div>
+
+      <!-- OUTPUT PANEL -->
+      <div class="panel output-panel">
+        <div class="panel-header">
+          <div class="panel-title">
+            <span class="panel-icon">✨</span>
+            Summary
+          </div>
+          <button class="btn-copy" id="copyBtn" title="Copy summary" disabled>
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"/></svg>
+            Copy
+          </button>
+        </div>
+
+        <!-- Loading overlay -->
+        <div class="loading-overlay hidden" id="loadingOverlay">
+          <div class="loading-content">
+            <div class="brain-pulse">🧠</div>
+            <div class="loading-bars">
+              <div class="bar"></div>
+              <div class="bar"></div>
+              <div class="bar"></div>
+              <div class="bar"></div>
+              <div class="bar"></div>
+            </div>
+            <p class="loading-text">Analyzing your text...</p>
+            <p class="loading-subtext" id="loadingStep">Identifying key ideas</p>
+          </div>
+        </div>
+
+        <!-- Empty state -->
+        <div class="empty-state" id="emptyState">
+          <div class="empty-icon">📄</div>
+          <p>Your summary will appear here</p>
+          <span>Paste text and click Summarize</span>
+        </div>
+
+        <!-- Output text -->
+        <div class="output-text hidden" id="outputArea">
+          <p id="summaryText"></p>
+        </div>
+
+        <div class="panel-footer">
+          <div class="quality-badge hidden" id="qualityBadge">
+            <span class="quality-dot"></span>
+            <span id="qualityLabel">High Quality Summary</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ========== TIPS SECTION ========== -->
+    <div class="tips-row">
+      <div class="tip-card">
+        <span>💡</span>
+        <p><strong>Best Results:</strong> Use 100–5,000 words for most accurate summaries.</p>
+      </div>
+      <div class="tip-card">
+        <span>📚</span>
+        <p><strong>Works Great With:</strong> Essays, articles, research papers, lecture notes.</p>
+      </div>
+      <div class="tip-card">
+        <span>🔁</span>
+        <p><strong>Try Again:</strong> Summarize the same text multiple times for varied results.</p>
+      </div>
+    </div>
+
+  </main>
+
+  <!-- ========== TOAST NOTIFICATION ========== -->
+  <div class="toast hidden" id="toast">
+    <span id="toastMsg">✅ Copied to clipboard!</span>
+  </div>
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+
+    const summarizeBtn = document.getElementById("summarizeBtn");
+    const inputText = document.getElementById("inputText");
+    const summaryText = document.getElementById("summaryText");
+    const inputWordCount = document.getElementById("inputWordCount");
+    const inputCharCount = document.getElementById("inputCharCount");
+    const outputWordCount = document.getElementById("outputWordCount");
+    const compressionRatio = document.getElementById("compressionRatio");
+    const clearBtn = document.getElementById("clearBtn");
+    const sampleBtn = document.getElementById("sampleBtn");
+
+    const outputArea = document.getElementById("outputArea");
+    const emptyState = document.getElementById("emptyState");
+    inputText.addEventListener("input", function () {
+
+    const text = inputText.value.trim();
+
+    const words = text ? text.split(/\s+/).length : 0;
+    const chars = text.length;
+
+    inputWordCount.innerText = words;
+    inputCharCount.innerText = chars;
+});
+
+    summarizeBtn.addEventListener("click", async function () {
+
+        const text = inputText.value.trim();
+
+        if (!text) {
+            alert("Please enter text first");
+            return;
+        }
+
+        try {
+            // Show loading state if you have one
+            summarizeBtn.disabled = true;
+            summarizeBtn.innerText = "Processing...";
+
+            const response = await fetch("http://127.0.0.1:5001/summarize", {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json"
+                },
+                body: JSON.stringify({ text: text })
+            });
+
+            const data = await response.json();
+
+            // Show result
+            summaryText.innerText = data.summary;
+            const inputWords = text ? text.split(/\s+/).length : 0;
+
+const summaryWords = data.summary
+    ? data.summary.trim().split(/\s+/).length
+    : 0;
+
+outputWordCount.innerText = summaryWords;
+
+if (inputWords > 0) {
+    const ratio = ((summaryWords / inputWords) * 100).toFixed(1);
+    compressionRatio.innerText = ratio + "%";
+}
+
+            // UI updates
+            outputArea.classList.remove("hidden");
+            emptyState.classList.add("hidden");
+
+        } catch (error) {
+            alert("Error: Could not connect to server");
+            console.error(error);
+        } finally {
+            summarizeBtn.disabled = false;
+            summarizeBtn.innerText = "Summarize";
+        }
+    });
+clearBtn.addEventListener("click", function () {
+
+    inputText.value = "";
+    summaryText.innerText = "";
+
+    inputWordCount.innerText = "0";
+    inputCharCount.innerText = "0";
+    outputWordCount.innerText = "—";
+    compressionRatio.innerText = "—";
+
+    outputArea.classList.add("hidden");
+    emptyState.classList.remove("hidden");
+});
+sampleBtn.addEventListener("click", function () {
+
+    inputText.value =
+        "Artificial Intelligence is transforming many industries by automating tasks, improving decision-making, and increasing efficiency. AI technologies such as machine learning and natural language processing are being used in healthcare, education, finance, and software development. As AI continues to evolve, it is expected to create new opportunities while also introducing new challenges.";
+
+    inputText.dispatchEvent(new Event("input"));
+
+    summarizeBtn.click();
+});
+});
+</script>
+ 
+</body>
+</html>
